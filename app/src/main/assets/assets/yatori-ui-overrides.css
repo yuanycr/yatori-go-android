@@ -19,6 +19,32 @@
   flex: 1 1 auto;
 }
 
+/* Keep the existing confirmation content, but present account deletion as an
+   Android bottom sheet. This override is loaded only by the Android WebView. */
+.confirm-modal-overlay {
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.confirm-modal-sheet {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: min(70vh, 520px) !important;
+  margin: 0 !important;
+  padding: 22px 24px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 20px 20px 0 0 !important;
+  border-bottom: 0 !important;
+  animation: androidConfirmSheetIn 220ms cubic-bezier(.2,.8,.2,1) both !important;
+}
+
+@keyframes androidConfirmSheetIn {
+  from { opacity: .8; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Desktop keeps account-level concurrency fixed in the task manager. Hide the
    legacy Android-only editor while retaining the config field for compatibility. */
 .card:has(input[type="number"][min="1"][max="10"]) {

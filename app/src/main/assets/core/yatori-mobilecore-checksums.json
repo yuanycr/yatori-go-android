@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-10-27 00:44:36",
-  "desktopCoreVersion": "0.4.2",
+  "generatedAt": "2026-12-13 02:44:21",
+  "desktopCoreVersion": "0.4.2-Beta0.1",
   "coreCommit": "dca6f5d65861",
   "coreModuleVersion": "v0.0.0-20261026155051-dca6f5d65861",
-  "desktopCommit": "6f3b9d0",
+  "desktopCommit": "c523678",
   "apiSchemaVersion": 1,
   "files": {
-    "yatori-mobile-v0.4.2.aar": "71e04eb283494790f8d4f5b075fe282d9be138592e255be323e32ad2f5028465",
+    "yatori-mobile-v0.4.2-Beta0.1.aar": "5d57f4a687c2b0204f406005644c9b61070aad7fec84d68e9471673c06f3683a",
     "api-schema.json": "ac016ff4484e8ea3d5dacab68408c488eb471a6f26ad6993374fb751c0654e52",
-    "yatori-core-version.json": "5863e4d468fbd8cd71cea49a63c158637b0b5c77790262934eedf49dbcd3568b"
+    "yatori-core-version.json": "a44465c7ea290dc886fbc6dfcc048053b0a9ca5413739667d8b6a95892ec2ddc"
   }
 }

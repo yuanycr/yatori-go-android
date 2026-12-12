@@ -1,13 +1,23 @@
 ﻿param(
     [switch]$ImportCore,
     [string]$DesktopReleaseDir = "",
-    [string]$Version = "0.4.2",
+    [string]$Version = "0.4.2-Beta0.1",
     [int]$ExpectedApiSchemaVersion = 1
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
+
+# Refuse to ship a desktop Wails entry in the Android WebView.
+$assets = Join-Path $RepoRoot "app/src/main/assets"
+$html = Get-Content -LiteralPath (Join-Path $assets "index.html") -Raw -Encoding UTF8
+$entry = [regex]::Match($html, '<script\b[^>]*type="module"[^>]*src="\./(assets/[\w.-]+\.js)(?:\?[^"]*)?"')
+if (-not $entry.Success) { throw "Missing Android WebView module entry in index.html." }
+$entryCode = Get-Content -LiteralPath (Join-Path $assets $entry.Groups[1].Value) -Raw -Encoding UTF8
+foreach ($marker in @("YatoriAndroidBridge", "data-yatori-mounted")) {
+    if (-not $entryCode.Contains($marker)) { throw "Invalid Android WebView entry: missing $marker." }
+}
 
 if ($ImportCore) {
     & (Join-Path $PSScriptRoot "import-desktop-core.ps1") -DesktopReleaseDir $DesktopReleaseDir -Version $Version -ExpectedApiSchemaVersion $ExpectedApiSchemaVersion
