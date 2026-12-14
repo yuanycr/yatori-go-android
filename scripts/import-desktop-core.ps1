@@ -1,6 +1,6 @@
 ﻿param(
     [string]$DesktopReleaseDir = "",
-    [string]$Version = "0.4.2-Beta0.1",
+    [string]$Version = "0.4.3-Beta0.1",
     [int]$ExpectedApiSchemaVersion = 1
 )
 

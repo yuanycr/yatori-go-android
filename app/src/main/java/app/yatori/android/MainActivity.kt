@@ -51,6 +51,8 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var assetLoader: WebViewAssetLoader
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingLog: File? = null
+    private var preparingLog = false
     private val examCodeHandler = Handler(Looper.getMainLooper())
     private var examCodeDialog: AlertDialog? = null
     private var activeExamCodeRequestId: String? = null
@@ -64,6 +66,9 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savedInstanceState?.getString("pendingLog")?.let { name ->
+            if (name == File(name).name && name.startsWith("log-export-")) pendingLog = File(cacheDir, name)
+        }
         // Application normally performs this first; repeat it here for hosts
         // that construct the Activity in an unusual test or preview process.
         YatoriTime.configure()
@@ -470,6 +475,35 @@ class MainActivity : Activity() {
             val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
             filePathCallback?.onReceiveValue(result)
             filePathCallback = null
+        } else if (requestCode == REQUEST_EXPORT_LOG) {
+            val source = pendingLog
+            pendingLog = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK) {
+                source?.delete()
+                return
+            }
+            Thread {
+                val message = try {
+                    check(source != null && source.length() > 0) { "日志快照已失效，请重新导出" }
+                    check(uri != null) { "未取得目标文件" }
+                    val out = try {
+                        contentResolver.openOutputStream(uri, "wt")
+                    } catch (_: java.io.FileNotFoundException) {
+                        contentResolver.openOutputStream(uri, "w")
+                    } catch (_: IllegalArgumentException) {
+                        contentResolver.openOutputStream(uri, "w")
+                    } ?: error("无法打开目标文件")
+                    out.use { stream ->
+                        source.inputStream().use { input ->
+                            check(input.copyTo(stream) == source.length()) { "日志未完整写入" }
+                        }
+                    }
+                    "日志已导出"
+                } catch (e: Exception) { "导出失败：" + e.localizedMessage }
+                finally { source?.delete() }
+                runOnUiThread { Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
+            }.start()
         } else if (requestCode == REQUEST_ACCOUNT_DB_IMPORT) {
             val uri = data?.data
             if (resultCode == RESULT_OK && uri != null) {
@@ -560,6 +594,60 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingLog?.let { outState.putString("pendingLog", it.name) }
+    }
+
+    private fun exportRecentLog() {
+        if (preparingLog || pendingLog != null) return
+        preparingLog = true
+        Thread {
+            var temp: File? = null
+            try {
+                check(EngineRegistry.initialized) { "日志服务尚未就绪" }
+                val text = Mobilecore.getRecentLogText()
+                check(text.isNotEmpty()) { "暂无可导出的日志" }
+                val source = File.createTempFile("log-export-", ".log", cacheDir)
+                temp = source
+                source.writeText(text, Charsets.UTF_8)
+                runOnUiThread {
+                    preparingLog = false
+                    if (isFinishing || isDestroyed) { source.delete(); return@runOnUiThread }
+                    pendingLog = source
+                    try {
+                        startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TITLE, "yatori-recent.log")
+                        }, REQUEST_EXPORT_LOG)
+                    } catch (e: Exception) {
+                        pendingLog = null
+                        source.delete()
+                        Toast.makeText(this, "无法打开文件选择器：" + e.localizedMessage, Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (e: Exception) {
+                temp?.delete()
+                runOnUiThread {
+                    preparingLog = false
+                    Toast.makeText(this, "导出失败：" + e.localizedMessage, Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    fun showDataDir(): String {
+        val path = File(filesDir, "yatori").absolutePath
+        runOnUiThread {
+            AlertDialog.Builder(this).setTitle("数据目录").setMessage(path)
+                .setNegativeButton("关闭", null)
+                .setNeutralButton("复制路径") { _, _ -> copyText("Yatori 数据目录", path) }
+                .setPositiveButton("导出最近日志") { _, _ -> exportRecentLog() }.show()
+        }
+        return """{"ok":true}"""
+    }
+
     fun copyText(label: String, text: String): String {
         runOnUiThread {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -636,6 +724,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val TAG = "YatoriAndroid"
+        private const val REQUEST_EXPORT_LOG = 6203
         private const val APP_URL = "https://appassets.androidplatform.net/assets/index.html"
         private const val REQUEST_FILE_CHOOSER = 2001
         private const val REQUEST_ACCOUNT_DB_IMPORT = 2002

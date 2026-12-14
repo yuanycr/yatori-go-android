@@ -1,14 +1,14 @@
 {
-  "androidVersion": "0.4.2-Beta0.1",
-  "desktopCoreVersion": "0.4.2-Beta0.1",
+  "androidVersion": "0.4.3-Beta0.1",
+  "desktopCoreVersion": "0.4.3-Beta0.1",
   "coreCommit": "dca6f5d65861",
   "coreModuleVersion": "v0.0.0-20261026155051-dca6f5d65861",
-  "desktopCommit": "c523678",
+  "desktopCommit": "1e05dc9",
   "apiSchemaVersion": 1,
-  "aarFile": "yatori-mobile-v0.4.2-Beta0.1.aar",
-  "aarSha256": "5d57f4a687c2b0204f406005644c9b61070aad7fec84d68e9471673c06f3683a",
-  "aarBytes": 121829195,
+  "aarFile": "yatori-mobile-v0.4.3-Beta0.1.aar",
+  "aarSha256": "d85fc415025768b87565923fabdc4599fd28fc6bb9fedc287a55922e7173d228",
+  "aarBytes": 122009821,
   "target": "android/arm64",
   "androidApi": 24,
-  "builtAt": "2026-12-13 02:44:21"
+  "builtAt": "2026-12-15 01:52:02"
 }

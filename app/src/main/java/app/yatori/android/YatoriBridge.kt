@@ -23,7 +23,7 @@ class YatoriBridge(private val activity: MainActivity) {
                 "GetConfig" -> core(Mobilecore.getConfigJSON())
                 "SaveConfig" -> core(Mobilecore.saveConfigJSON(args.getJSONObject(0).toString()))
                 "GetDataDir" -> ok(activity.filesDir.resolve("yatori").absolutePath)
-                "OpenDataDir" -> activity.copyText("Yatori 数据目录", activity.filesDir.resolve("yatori").absolutePath)
+                "OpenDataDir" -> activity.showDataDir()
                 "ImportConfig" -> error("UNSUPPORTED", "Android 请使用系统文件选择器导入配置")
                 "ImportConfigText" -> core(Mobilecore.importConfigText(args.getString(0)))
                 "ImportAccountsDBBase64" -> core(Mobilecore.importAccountsDBBase64(args.getString(0)))
