@@ -11,8 +11,8 @@ android {
         applicationId = "app.yatori.android"
         minSdk = 26
         targetSdk = 34
-        versionCode = 44
-        versionName = "0.4.3-Beta0.1"
+        versionCode = 45
+        versionName = "0.4.3-Beta0.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
