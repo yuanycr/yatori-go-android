@@ -6,9 +6,9 @@
   "desktopCommit": "8ed4b42",
   "apiSchemaVersion": 1,
   "aarFile": "yatori-mobile-v0.4.3-Beta0.2.aar",
-  "aarSha256": "88bea7b2cb2400c6e16167f1d8a134ed662fc2421aa5e2ede9a04167b8ee43ae",
-  "aarBytes": 122012558,
+  "aarSha256": "78ea262d1341ac3002252e7782d7a5855b031ec625b17d9bba55f65bebf958f4",
+  "aarBytes": 121709419,
   "target": "android/arm64",
   "androidApi": 24,
-  "builtAt": "2026-12-15 20:57:49"
+  "builtAt": "2026-12-17 19:12:52"
 }
